@@ -413,12 +413,24 @@ During development and quality assurance, I used the **Code0 VS Code Extension (
 
 ## 17. Screenshots
 
-*(Add screenshots to `docs/screenshots/` and embed them here:)*
-- Login Page (Donor / NGO / Admin tabs + Forgot Password)
-- Donor Dashboard (direct restaurant surplus + optional events + food photo upload)
-- NGO Browse Donations & Pickups Tracker
-- Admin NGO Verification Center & Audit Logs
-- Donation Impact Dashboard
+### CodeZero (`frigga.code0`) Development & Review Sessions
+
+1. **Explore FoodBridge Codebase Overview**
+   ![CodeZero Codebase Overview](./docs/screenshots/code0-01-codebase-overview.jpg)
+
+2. **Architecture & Lifecycle Walkthrough (`syncDonationStatus`)**
+   ![CodeZero Architecture & Lifecycle Walkthrough](./docs/screenshots/code0-02-architecture-lifecycle.jpg)
+
+3. **Activity 3 — Integration Test Gap Analysis (`server/tests/api.test.js`)**
+   ![CodeZero Test Gap Analysis](./docs/screenshots/code0-03-test-gap-analysis.jpg)
+
+4. **Activity 4 — Impact Metrics Aggregation Verification (`dashboardController.js`)**
+   ![CodeZero Impact Aggregation Verification](./docs/screenshots/code0-04-impact-aggregation.jpg)
+
+5. **Activity 5 — Frontend Responsive & Accessibility Review (`ImpactDashboardPage.jsx`)**
+   ![CodeZero Frontend Accessibility Review](./docs/screenshots/code0-05-accessibility-review.jpg)
+
+All screenshot files are stored in [`docs/screenshots/`](https://github.com/chandana26-cmd/FoodBridge/tree/main/docs/screenshots).
 
 ## 18. Author and license
 

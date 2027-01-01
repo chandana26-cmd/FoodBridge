@@ -184,13 +184,24 @@ Open `http://localhost:5173` in your browser (local dev only), or visit the live
 - **Deployment Guide:** [docs/DEPLOYMENT.md](https://github.com/chandana26-cmd/FoodBridge/blob/main/docs/DEPLOYMENT.md)
 - **Viva & PPT Guide:** [docs/VIVA_AND_PPT_GUIDE.md](https://github.com/chandana26-cmd/FoodBridge/blob/main/docs/VIVA_AND_PPT_GUIDE.md)
 
-### Suggested Walkthrough Screenshots *(add to `docs/screenshots/` if attaching images)*
-1. Login Page (`Donor` / `NGO` / `Admin` tabs + Forgot Password)
-2. Donor Dashboard (direct restaurant surplus + optional event + photo upload)
-3. NGO Browse Donations (city/food-type filters + expired log)
-4. Pickups & Distribution Tracker (`scheduled → collected → handed_over → distributed`)
-5. Admin NGO Verification Center & Audit Logs
-6. Donation Impact Dashboard (KPI cards + Recharts visualizations)
+### CodeZero (`frigga.code0`) VS Code Evidence Screenshots
+
+All 5 screenshot files are stored in [`docs/screenshots/`](https://github.com/chandana26-cmd/FoodBridge/tree/main/docs/screenshots):
+
+1. **Explore FoodBridge Codebase Overview**
+   ![CodeZero Codebase Overview](./screenshots/code0-01-codebase-overview.jpg)
+
+2. **Architecture & Lifecycle Walkthrough (`syncDonationStatus`)**
+   ![CodeZero Architecture & Lifecycle Walkthrough](./screenshots/code0-02-architecture-lifecycle.jpg)
+
+3. **Activity 3 — Missing Edge-Case Integration Tests (`api.test.js`)**
+   ![CodeZero Test Gap Analysis](./screenshots/code0-03-test-gap-analysis.jpg)
+
+4. **Activity 4 — Impact Metrics Aggregation Verification (`dashboardController.js`)**
+   ![CodeZero Impact Aggregation Verification](./screenshots/code0-04-impact-aggregation.jpg)
+
+5. **Activity 5 — `ImpactDashboardPage.jsx` Responsive & Accessibility Review**
+   ![CodeZero Frontend Accessibility Review](./screenshots/code0-05-accessibility-review.jpg)
 
 ---
 
