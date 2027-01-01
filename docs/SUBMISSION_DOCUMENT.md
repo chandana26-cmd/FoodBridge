@@ -5,11 +5,11 @@
 **Tagline:** *Don't Waste Food. Share Hope.*
 
 ### Submission Links
-- **GitHub Repository:** https://github.com/chandana26-cmd/FoodBridge
-- **Live Frontend (Vercel):** https://food-bridge-gold-theta.vercel.app
-- **Landing Page:** https://food-bridge-gold-theta.vercel.app/landing
-- **Register (`+91` format):** https://food-bridge-gold-theta.vercel.app/register
-- **Backend API Health (Render):** https://foodbridge-ymvu.onrender.com/api/health
+- **GitHub Repository:** [https://github.com/chandana26-cmd/FoodBridge](https://github.com/chandana26-cmd/FoodBridge)
+- **Live Frontend (Vercel):** [https://food-bridge-gold-theta.vercel.app](https://food-bridge-gold-theta.vercel.app)
+- **Landing Page:** [https://food-bridge-gold-theta.vercel.app/landing](https://food-bridge-gold-theta.vercel.app/landing)
+- **Register (`+91` format):** [https://food-bridge-gold-theta.vercel.app/register](https://food-bridge-gold-theta.vercel.app/register)
+- **Backend API Health (Render):** [https://foodbridge-ymvu.onrender.com/api/health](https://foodbridge-ymvu.onrender.com/api/health)
 - **Database:** MongoDB Atlas (`foodbridge` cluster)
 
 > *Note: Render's free tier sleeps after ~15 minutes of inactivity, so the first API request after idle time may take ~30 seconds to wake up.*
@@ -159,7 +159,7 @@ cd client
 npm run dev     # Starts Vite dev server on http://localhost:5173
 ```
 
-Open **http://localhost:5173** in your browser (or visit the live deployment at **https://food-bridge-gold-theta.vercel.app**).
+Open `http://localhost:5173` in your browser (local dev only), or visit the live deployment at [https://food-bridge-gold-theta.vercel.app](https://food-bridge-gold-theta.vercel.app).
 
 ### Seeded Demo Accounts (Development/Demo Only)
 | Role | Email | Password |
@@ -176,11 +176,13 @@ Open **http://localhost:5173** in your browser (or visit the live deployment at 
 ## 7. Screenshots or Short Demonstration
 
 ### Live Interactive Demonstration
-- **Live App (Vercel):** https://food-bridge-gold-theta.vercel.app
-- **Landing Page:** https://food-bridge-gold-theta.vercel.app/landing
-- **Register (`+91` format):** https://food-bridge-gold-theta.vercel.app/register
-- **Backend Health Check (Render):** https://foodbridge-ymvu.onrender.com/api/health
-- **Postman Collection:** [docs/FoodBridge.postman_collection.json](./FoodBridge.postman_collection.json) (8 folders, 30 requests)
+- **Live App (Vercel):** [https://food-bridge-gold-theta.vercel.app](https://food-bridge-gold-theta.vercel.app)
+- **Landing Page:** [https://food-bridge-gold-theta.vercel.app/landing](https://food-bridge-gold-theta.vercel.app/landing)
+- **Register (`+91` format):** [https://food-bridge-gold-theta.vercel.app/register](https://food-bridge-gold-theta.vercel.app/register)
+- **Backend Health Check (Render):** [https://foodbridge-ymvu.onrender.com/api/health](https://foodbridge-ymvu.onrender.com/api/health)
+- **Postman Collection:** [docs/FoodBridge.postman_collection.json](https://github.com/chandana26-cmd/FoodBridge/blob/main/docs/FoodBridge.postman_collection.json) (8 folders, 30 requests)
+- **Deployment Guide:** [docs/DEPLOYMENT.md](https://github.com/chandana26-cmd/FoodBridge/blob/main/docs/DEPLOYMENT.md)
+- **Viva & PPT Guide:** [docs/VIVA_AND_PPT_GUIDE.md](https://github.com/chandana26-cmd/FoodBridge/blob/main/docs/VIVA_AND_PPT_GUIDE.md)
 
 ### Suggested Walkthrough Screenshots *(add to `docs/screenshots/` if attaching images)*
 1. Login Page (`Donor` / `NGO` / `Admin` tabs + Forgot Password)

@@ -10,12 +10,14 @@ It includes role-aware authentication (**Donor**, **NGO**, **Admin**), broad don
 
 ## Live Links
 
-- **Frontend (Vercel):** https://food-bridge-gold-theta.vercel.app
-- **Landing Page:** https://food-bridge-gold-theta.vercel.app/landing
-- **Register (`+91` Indian mobile format):** https://food-bridge-gold-theta.vercel.app/register
-- **Backend API Health (Render):** https://foodbridge-ymvu.onrender.com/api/health
+- **Frontend (Vercel):** [https://food-bridge-gold-theta.vercel.app](https://food-bridge-gold-theta.vercel.app)
+- **Landing Page:** [https://food-bridge-gold-theta.vercel.app/landing](https://food-bridge-gold-theta.vercel.app/landing)
+- **Register (`+91` Indian mobile format):** [https://food-bridge-gold-theta.vercel.app/register](https://food-bridge-gold-theta.vercel.app/register)
+- **Backend API Health (Render):** [https://foodbridge-ymvu.onrender.com/api/health](https://foodbridge-ymvu.onrender.com/api/health)
 - **Database:** MongoDB Atlas (`foodbridge` cluster)
-- **GitHub Repository:** https://github.com/chandana26-cmd/FoodBridge
+- **GitHub Repository:** [https://github.com/chandana26-cmd/FoodBridge](https://github.com/chandana26-cmd/FoodBridge)
+- **9-Point Submission Doc:** [docs/SUBMISSION_DOCUMENT.md](https://github.com/chandana26-cmd/FoodBridge/blob/main/docs/SUBMISSION_DOCUMENT.md)
+- **Postman Collection:** [docs/FoodBridge.postman_collection.json](https://github.com/chandana26-cmd/FoodBridge/blob/main/docs/FoodBridge.postman_collection.json)
 
 > *Note: Render's free tier sleeps after ~15 minutes of inactivity, so the first request after idle time may take ~30 seconds to wake up.*
 
@@ -31,7 +33,7 @@ It includes role-aware authentication (**Donor**, **NGO**, **Admin**), broad don
 | 6 | Instructions to run the application | [Section 3](#3-install-and-run) & [Section 4](#4-demo-accounts) |
 | 7 | Screenshots or short demonstration | Live Links & [Section 17](#17-screenshots) |
 | 8 | AI development experience (Code0) | [Section 16](#16-ai-development-experience-code0-vs-code-extension) |
-| 9 | 3–5 specific tasks using Code0 | [Section 16](#16-ai-development-experience-code0-vs-code-extension) & [docs/SUBMISSION_DOCUMENT.md](./docs/SUBMISSION_DOCUMENT.md) |
+| 9 | 3–5 specific tasks using Code0 | [Section 16](#16-ai-development-experience-code0-vs-code-extension) & [docs/SUBMISSION_DOCUMENT.md](https://github.com/chandana26-cmd/FoodBridge/blob/main/docs/SUBMISSION_DOCUMENT.md) |
 
 ## 1. Requirements
 
@@ -109,7 +111,7 @@ npm run seed
 npm run dev
 ```
 
-Backend health check: http://localhost:5000/api/health
+Backend health check (local): `http://localhost:5000/api/health`
 
 ### Terminal 2 – Frontend
 
@@ -121,7 +123,7 @@ npm run dev
 
 *(Optional)* For production builds pointing at a hosted backend, set `VITE_API_URL=https://<your-backend-url>/api` in `client/.env`. In local dev, `vite.config.js` proxies `/api` and `/uploads` to `http://localhost:5000`.
 
-Open http://localhost:5173
+Open `http://localhost:5173` (local dev) or use the live app at [https://food-bridge-gold-theta.vercel.app](https://food-bridge-gold-theta.vercel.app).
 
 ## 4. Demo accounts
 
@@ -372,8 +374,8 @@ Recommended future work:
 
 ## 15. Deployment outline
 
-- **Frontend:** Vercel (`client/`, SPA fallback via `client/vercel.json`) — https://food-bridge-gold-theta.vercel.app
-- **Backend:** Render (`server/`, `npm start`) — https://foodbridge-ymvu.onrender.com
+- **Frontend:** Vercel (`client/`, SPA fallback via `client/vercel.json`) — [https://food-bridge-gold-theta.vercel.app](https://food-bridge-gold-theta.vercel.app)
+- **Backend:** Render (`server/`, `npm start`) — [https://foodbridge-ymvu.onrender.com/api/health](https://foodbridge-ymvu.onrender.com/api/health)
 - **Database:** MongoDB Atlas (free M0 cluster, `foodbridge` database)
 - **Keep-alive:** Optional UptimeRobot HTTP monitor on `https://foodbridge-ymvu.onrender.com/api/health` (every 5–10 min)
 - **Media (future):** Cloudinary or AWS S3
