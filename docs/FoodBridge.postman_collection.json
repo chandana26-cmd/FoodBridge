@@ -1,0 +1,390 @@
+{
+  "info": {
+    "name": "FoodBridge API",
+    "description": "Surplus Food Donation & NGO Connect — Complete MERN API Collection. Run Login first to auto-save {{token}}.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api" },
+    { "key": "token", "value": "" },
+    { "key": "donationId", "value": "" },
+    { "key": "requestId", "value": "" },
+    { "key": "pickupId", "value": "" },
+    { "key": "ngoId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "API Health Check",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/health"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register Donor",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Demo Hotel\",\n  \"organizationName\": \"Grand Plaza Hotel\",\n  \"role\": \"donor\",\n  \"donorType\": \"hotel\",\n  \"email\": \"hotel@example.com\",\n  \"password\": \"Donor@123\",\n  \"phone\": \"+91 98480 00111\",\n  \"city\": \"Hyderabad\",\n  \"area\": \"Banjara Hills\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Register NGO",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Share Meals NGO\",\n  \"organizationName\": \"Share Meals Foundation\",\n  \"role\": \"ngo\",\n  \"email\": \"sharemeals@example.com\",\n  \"password\": \"Ngo@123\",\n  \"registrationNumber\": \"NGO-TS-2026-5501\",\n  \"capacity\": 150,\n  \"city\": \"Hyderabad\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login (auto-saves token)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.data && json.data.token) {",
+                  "  pm.collectionVariables.set('token', json.data.token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@foodbridge.org\",\n  \"password\": \"Admin@123\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Current User (/me)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/auth/me"
+          }
+        },
+        {
+          "name": "Resubmit NGO Verification",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/auth/ngo/verification",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"registrationNumber\": \"NGO-TS-2026-9999\",\n  \"capacity\": 120,\n  \"description\": \"Updated official NGO registration ID.\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Events (Optional)",
+      "item": [
+        {
+          "name": "List Events",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/events"
+          }
+        },
+        {
+          "name": "Create Event",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/events",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Annual College Fest\",\n  \"description\": \"Surplus meal coordination\",\n  \"eventDate\": \"2027-01-15T12:00:00.000Z\",\n  \"location\": \"Main Auditorium, Hyderabad\",\n  \"expectedAttendees\": 500\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Donations",
+      "item": [
+        {
+          "name": "List Donations (incl. expired)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/donations?mine=false"
+          }
+        },
+        {
+          "name": "Get Donation By ID",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/donations/{{donationId}}"
+          }
+        },
+        {
+          "name": "Create Direct Donation (no eventId)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/donations",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"eventId\": null,\n  \"foodName\": \"Fresh Dal & Rice Trays\",\n  \"foodType\": \"vegetarian\",\n  \"quantity\": 50,\n  \"unit\": \"servings\",\n  \"preparedAt\": \"2026-12-31T08:00:00.000Z\",\n  \"pickupDeadline\": \"2026-12-31T20:00:00.000Z\",\n  \"location\": \"Kitchen Gate 2, Banjara Hills\",\n  \"city\": \"Hyderabad\",\n  \"area\": \"Banjara Hills\",\n  \"storageInstructions\": \"Insulated hot-cases\",\n  \"allergens\": \"Dairy (ghee)\",\n  \"donorConfirmedFresh\": true\n}"
+            }
+          }
+        },
+        {
+          "name": "Cancel Donation",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/donations/{{donationId}}/cancel",
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"reason\": \"Food no longer available\" }"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Requests",
+      "item": [
+        {
+          "name": "List Requests",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/requests"
+          }
+        },
+        {
+          "name": "Create Request (Verified NGO)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/requests",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"donationId\": \"{{donationId}}\",\n  \"requestedQuantity\": 40,\n  \"note\": \"Can arrive within 30 minutes.\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Approve Request",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/requests/{{requestId}}/approve"
+          }
+        },
+        {
+          "name": "Reject Request (Case 2 sync)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/requests/{{requestId}}/reject",
+            "body": { "mode": "raw", "raw": "{ \"reason\": \"Timing mismatch\" }" }
+          }
+        },
+        {
+          "name": "Cancel Request (NGO)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/requests/{{requestId}}/cancel",
+            "body": { "mode": "raw", "raw": "{ \"reason\": \"Vehicle delay\" }" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Pickups & Distribution",
+      "item": [
+        {
+          "name": "List Pickups",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/pickups"
+          }
+        },
+        {
+          "name": "Schedule Pickup",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/pickups",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"requestId\": \"{{requestId}}\",\n  \"scheduledPickupTime\": \"2026-12-31T15:00:00.000Z\",\n  \"vehicleInfo\": \"Insulated Van TS-09-FB-1024\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Mark Collected (NGO)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/pickups/{{pickupId}}/collected"
+          }
+        },
+        {
+          "name": "Confirm Handover (Donor)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/pickups/{{pickupId}}/handover"
+          }
+        },
+        {
+          "name": "Confirm Distribution (NGO)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/pickups/{{pickupId}}/distribute",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"beneficiariesCount\": 40,\n  \"distributionNotes\": \"Served at local shelter home.\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Notifications",
+      "item": [
+        {
+          "name": "Get Notifications",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/notifications"
+          }
+        },
+        {
+          "name": "Trigger Expiry Alert Check",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/notifications/check-expiry",
+            "body": { "mode": "raw", "raw": "{ \"windowMinutes\": 120 }" }
+          }
+        },
+        {
+          "name": "Mark All Read",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/notifications/read-all"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin & Impact",
+      "item": [
+        {
+          "name": "List NGO Applications",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/admin/ngos"
+          }
+        },
+        {
+          "name": "Verify or Reject NGO",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/admin/ngos/{{ngoId}}/verify",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"approve\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Users",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/admin/users"
+          }
+        },
+        {
+          "name": "Get Audit Logs",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/admin/audit-logs"
+          }
+        },
+        {
+          "name": "Impact Dashboard",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/dashboard/impact"
+          }
+        }
+      ]
+    }
+  ]
+}
