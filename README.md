@@ -19,6 +19,20 @@ It includes role-aware authentication (**Donor**, **NGO**, **Admin**), broad don
 
 > *Note: Render's free tier sleeps after ~15 minutes of inactivity, so the first request after idle time may take ~30 seconds to wake up.*
 
+## Submission Checklist Index (Frigga Cloud Assessment)
+
+| # | Requirement | Section |
+|---|---|---|
+| 1 | Project name and description | Intro & Live Links |
+| 2 | Features and functionality | [Section 5](#5-main-features) |
+| 3 | Technologies used | Header & [Section 15](#15-deployment-outline) |
+| 4 | Application architecture | [Section 6](#6-architecture) & [Section 7](#7-database-collections) |
+| 5 | Setup and installation instructions | [Section 3](#3-install-and-run) |
+| 6 | Instructions to run the application | [Section 3](#3-install-and-run) & [Section 4](#4-demo-accounts) |
+| 7 | Screenshots or short demonstration | Live Links & [Section 17](#17-screenshots) |
+| 8 | AI development experience (Code0) | [Section 16](#16-ai-development-experience-code0-vs-code-extension) |
+| 9 | 3–5 specific tasks using Code0 | [Section 16](#16-ai-development-experience-code0-vs-code-extension) & [docs/SUBMISSION_DOCUMENT.md](./docs/SUBMISSION_DOCUMENT.md) |
+
 ## 1. Requirements
 
 - Node.js 20+
