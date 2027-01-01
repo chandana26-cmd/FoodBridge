@@ -417,4 +417,289 @@ describe('FoodBridge API Integration Suite', () => {
       200
     );
   });
+
+  // --- Added from Code0 Activity 3 review (with isolated fresh donations + fixed 403 assertion) ---
+  it('cancels donation: auto-rejects approved AND pending requests and blocks new requests', async () => {
+    const now = Date.now();
+    const dRes = await api('/api/donations', {
+      method: 'POST',
+      token: tokens.donor,
+      body: {
+        foodName: 'Cancel Cascade Test',
+        foodType: 'vegetarian',
+        quantity: 60,
+        preparedAt: new Date(now - 3600000).toISOString(),
+        pickupDeadline: new Date(now + 6 * 3600000).toISOString(),
+        location: 'Bistro Rear Gate',
+        city: 'Hyderabad',
+      },
+    });
+    assert.equal(dRes.status, 201);
+    const donId = dRes.data.data.donation._id;
+
+    const r1 = await api('/api/requests', {
+      method: 'POST',
+      token: tokens.ngo1,
+      body: { donationId: donId, requestedQuantity: 45 },
+    });
+    const r2 = await api('/api/requests', {
+      method: 'POST',
+      token: tokens.ngo2,
+      body: { donationId: donId, requestedQuantity: 50 },
+    });
+    const r1Id = r1.data.data.request._id;
+    const r2Id = r2.data.data.request._id;
+
+    assert.equal(
+      (await api(`/api/requests/${r1Id}/approve`, { method: 'PATCH', token: tokens.donor })).status,
+      200
+    );
+
+    const cancelled = await api(`/api/donations/${donId}/cancel`, {
+      method: 'PATCH',
+      token: tokens.donor,
+      body: { reason: 'Kitchen closed' },
+    });
+    assert.equal(cancelled.status, 200);
+
+    const list = await api(`/api/requests?donationId=${donId}`, { token: tokens.donor });
+    const r1Check = list.data.data.requests.find((r) => r._id === r1Id);
+    const r2Check = list.data.data.requests.find((r) => r._id === r2Id);
+    assert.equal(r1Check.status, 'rejected');
+    assert.equal(r2Check.status, 'rejected');
+    assert.equal(r1Check.autoRejected, true);
+    assert.equal(r2Check.autoRejected, true);
+
+    const again = await api('/api/requests', {
+      method: 'POST',
+      token: tokens.ngo1,
+      body: { donationId: donId, requestedQuantity: 10 },
+    });
+    assert.equal(again.status, 400);
+  });
+
+  it('enforces pickup scheduling rules and transition ordering guards', async () => {
+    const now = Date.now();
+    const dRes = await api('/api/donations', {
+      method: 'POST',
+      token: tokens.donor,
+      body: {
+        foodName: 'Pickup Guards Test',
+        foodType: 'vegetarian',
+        quantity: 30,
+        preparedAt: new Date(now - 3600000).toISOString(),
+        pickupDeadline: new Date(now + 6 * 3600000).toISOString(),
+        location: 'Test Gate',
+        city: 'Hyderabad',
+      },
+    });
+    assert.equal(dRes.status, 201);
+    const donId = dRes.data.data.donation._id;
+
+    const r = await api('/api/requests', {
+      method: 'POST',
+      token: tokens.ngo1,
+      body: { donationId: donId, requestedQuantity: 20 },
+    });
+    const rId = r.data.data.request._id;
+
+    // Schedule before approval -> 400
+    assert.equal(
+      (
+        await api('/api/pickups', {
+          method: 'POST',
+          token: tokens.ngo1,
+          body: {
+            requestId: rId,
+            scheduledPickupTime: new Date(now + 30 * 60000).toISOString(),
+          },
+        })
+      ).status,
+      400
+    );
+
+    assert.equal(
+      (await api(`/api/requests/${rId}/approve`, { method: 'PATCH', token: tokens.donor })).status,
+      200
+    );
+
+    // Schedule after pickupDeadline -> 400
+    assert.equal(
+      (
+        await api('/api/pickups', {
+          method: 'POST',
+          token: tokens.ngo1,
+          body: {
+            requestId: rId,
+            scheduledPickupTime: new Date(now + 24 * 3600000).toISOString(),
+          },
+        })
+      ).status,
+      400
+    );
+
+    // Non-party NGO scheduling -> 403
+    assert.equal(
+      (
+        await api('/api/pickups', {
+          method: 'POST',
+          token: tokens.ngo2,
+          body: {
+            requestId: rId,
+            scheduledPickupTime: new Date(now + 30 * 60000).toISOString(),
+          },
+        })
+      ).status,
+      403
+    );
+
+    const p = await api('/api/pickups', {
+      method: 'POST',
+      token: tokens.ngo1,
+      body: {
+        requestId: rId,
+        scheduledPickupTime: new Date(now + 30 * 60000).toISOString(),
+      },
+    });
+    assert.equal(p.status, 201);
+    const pid = p.data.data.pickup._id;
+
+    // Handover before collected -> 400; distribute before handed_over -> 400
+    assert.equal(
+      (await api(`/api/pickups/${pid}/handover`, { method: 'PATCH', token: tokens.donor })).status,
+      400
+    );
+    assert.equal(
+      (
+        await api(`/api/pickups/${pid}/distribute`, {
+          method: 'PATCH',
+          token: tokens.ngo1,
+          body: { beneficiariesCount: 20 },
+        })
+      ).status,
+      400
+    );
+    // Wrong actors on collected -> 403
+    assert.equal(
+      (await api(`/api/pickups/${pid}/collected`, { method: 'PATCH', token: tokens.donor })).status,
+      403
+    );
+    assert.equal(
+      (await api(`/api/pickups/${pid}/collected`, { method: 'PATCH', token: tokens.ngo2 })).status,
+      403
+    );
+    assert.equal(
+      (await api(`/api/pickups/${pid}/collected`, { method: 'PATCH', token: tokens.ngo1 })).status,
+      200
+    );
+    // Collected twice -> 400
+    assert.equal(
+      (await api(`/api/pickups/${pid}/collected`, { method: 'PATCH', token: tokens.ngo1 })).status,
+      400
+    );
+    assert.equal(
+      (await api(`/api/pickups/${pid}/handover`, { method: 'PATCH', token: tokens.donor })).status,
+      200
+    );
+    // Distribute by donor -> 403; by assigned NGO -> 200
+    assert.equal(
+      (
+        await api(`/api/pickups/${pid}/distribute`, {
+          method: 'PATCH',
+          token: tokens.donor,
+          body: { beneficiariesCount: 20 },
+        })
+      ).status,
+      403
+    );
+    assert.equal(
+      (
+        await api(`/api/pickups/${pid}/distribute`, {
+          method: 'PATCH',
+          token: tokens.ngo1,
+          body: { beneficiariesCount: 20 },
+        })
+      ).status,
+      200
+    );
+  });
+
+  it('blocks duplicate active requests per NGO but allows re-request after rejection or cancellation', async () => {
+    const now = Date.now();
+    const dRes = await api('/api/donations', {
+      method: 'POST',
+      token: tokens.donor,
+      body: {
+        foodName: 'Duplicate Request Guard Test',
+        foodType: 'vegetarian',
+        quantity: 40,
+        preparedAt: new Date(now - 3600000).toISOString(),
+        pickupDeadline: new Date(now + 6 * 3600000).toISOString(),
+        location: 'Test Gate',
+        city: 'Hyderabad',
+      },
+    });
+    assert.equal(dRes.status, 201);
+    const donId = dRes.data.data.donation._id;
+
+    const first = await api('/api/requests', {
+      method: 'POST',
+      token: tokens.ngo1,
+      body: { donationId: donId, requestedQuantity: 20 },
+    });
+    assert.equal(first.status, 201);
+
+    // Same NGO duplicate active request -> 409
+    const dup = await api('/api/requests', {
+      method: 'POST',
+      token: tokens.ngo1,
+      body: { donationId: donId, requestedQuantity: 30 },
+    });
+    assert.equal(dup.status, 409);
+
+    // Different NGO may still request (per-NGO scope)
+    const other = await api('/api/requests', {
+      method: 'POST',
+      token: tokens.ngo2,
+      body: { donationId: donId, requestedQuantity: 25 },
+    });
+    assert.equal(other.status, 201);
+
+    // Reject then re-request -> allowed (201)
+    const firstId = first.data.data.request._id;
+    assert.equal(
+      (
+        await api(`/api/requests/${firstId}/reject`, {
+          method: 'PATCH',
+          token: tokens.donor,
+          body: { reason: 'Too small' },
+        })
+      ).status,
+      200
+    );
+    const retryAfterReject = await api('/api/requests', {
+      method: 'POST',
+      token: tokens.ngo1,
+      body: { donationId: donId, requestedQuantity: 20 },
+    });
+    assert.equal(retryAfterReject.status, 201);
+
+    // Cancel then re-request -> allowed (201)
+    assert.equal(
+      (
+        await api(`/api/requests/${retryAfterReject.data.data.request._id}/cancel`, {
+          method: 'PATCH',
+          token: tokens.ngo1,
+          body: { reason: 'Changed mind' },
+        })
+      ).status,
+      200
+    );
+    const retryAfterCancel = await api('/api/requests', {
+      method: 'POST',
+      token: tokens.ngo1,
+      body: { donationId: donId, requestedQuantity: 20 },
+    });
+    assert.equal(retryAfterCancel.status, 201);
+  });
 });

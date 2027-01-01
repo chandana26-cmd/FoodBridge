@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import {
   ResponsiveContainer,
   BarChart,
@@ -20,6 +20,7 @@ import {
   Calendar,
   Package,
   AlertTriangle,
+  RefreshCw,
 } from 'lucide-react';
 import { dashboardAPI } from '../services/api';
 import { StatCard } from '../components/StatCard';
@@ -39,23 +40,67 @@ const STATUS_COLORS = {
 
 const FOOD_COLORS = ['#059669', '#84cc16', '#f97316', '#8b5cf6'];
 
+const EMPTY_IMPACT = {
+  metrics: {
+    totalDonations: 0,
+    completedDonations: 0,
+    expiredDonations: 0,
+    foodServingsDonated: 0,
+    activeNgos: 0,
+    pendingNgos: 0,
+    beneficiariesReached: 0,
+    distributedPickups: 0,
+  },
+  statusBreakdown: [],
+  servingsByFoodType: [],
+  servingsOverTime: [],
+  topNgos: [],
+  recentCompleted: [],
+};
+
 export function ImpactDashboardPage() {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  useEffect(() => {
+  const loadImpact = useCallback(() => {
+    setLoading(true);
+    setError('');
     dashboardAPI
       .getImpact()
-      .then((res) => setData(res.data.data))
-      .catch((err) => setError(err.friendlyMessage))
+      .then((res) => setData(res.data?.data ?? EMPTY_IMPACT))
+      .catch((err) => setError(err.friendlyMessage || 'Could not load impact data.'))
       .finally(() => setLoading(false));
   }, []);
 
-  if (loading) return <LoadingSpinner label="Calculating verified impact..." />;
-  if (error) return <Alert type="error">{error}</Alert>;
+  useEffect(() => {
+    loadImpact();
+  }, [loadImpact]);
 
-  const { metrics, statusBreakdown, servingsByFoodType, servingsOverTime, topNgos, recentCompleted } = data;
+  if (loading) return <LoadingSpinner label="Calculating verified impact..." />;
+
+  if (error) {
+    return (
+      <Alert type="error" className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <span>{error}</span>
+        <button
+          type="button"
+          onClick={loadImpact}
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-rose-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-800"
+        >
+          <RefreshCw className="h-3.5 w-3.5" /> Retry
+        </button>
+      </Alert>
+    );
+  }
+
+  const safe = data ?? EMPTY_IMPACT;
+  const metrics = safe.metrics ?? EMPTY_IMPACT.metrics;
+  const statusBreakdown = safe.statusBreakdown ?? [];
+  const servingsByFoodType = safe.servingsByFoodType ?? [];
+  const servingsOverTime = safe.servingsOverTime ?? [];
+  const topNgos = safe.topNgos ?? [];
+  const recentCompleted = safe.recentCompleted ?? [];
 
   const statusChartData = statusBreakdown.map((item) => ({
     name: capitalize(item.status),
@@ -70,15 +115,15 @@ export function ImpactDashboardPage() {
           <h1 className="font-display text-2xl font-bold text-slate-900">
             Donation Impact Dashboard
           </h1>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-slate-600">
             Verified meal impact calculated strictly from{' '}
-            <strong className="text-slate-700">completed handovers</strong> (using claimed servings).
+            <strong className="text-slate-800">completed handovers</strong> (using claimed servings).
           </p>
         </div>
         {metrics.expiredDonations > 0 && (
-          <div className="inline-flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700">
-            <AlertTriangle className="h-4 w-4" />
-            {metrics.expiredDonations} expired donation(s) logged
+          <div className="inline-flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-800">
+            <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>{metrics.expiredDonations} expired donation(s) logged</span>
           </div>
         )}
       </div>
@@ -87,29 +132,29 @@ export function ImpactDashboardPage() {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
         <StatCard
           label="Total Donations"
-          value={metrics.totalDonations}
+          value={metrics.totalDonations ?? 0}
           subtext="Published listings"
           icon={Package}
           tone="slate"
         />
         <StatCard
           label="Completed"
-          value={metrics.completedDonations}
+          value={metrics.completedDonations ?? 0}
           subtext="Handover confirmed"
           icon={PackageCheck}
           tone="teal"
         />
         <StatCard
           label="Servings Donated"
-          value={metrics.foodServingsDonated}
+          value={metrics.foodServingsDonated ?? 0}
           subtext="From completed requests"
           icon={UtensilsCrossed}
           tone="emerald"
         />
         <StatCard
           label="Active NGOs"
-          value={metrics.activeNgos}
-          subtext={`${metrics.pendingNgos} pending review`}
+          value={metrics.activeNgos ?? 0}
+          subtext={`${metrics.pendingNgos ?? 0} pending review`}
           icon={ShieldCheck}
           tone="blue"
         />
@@ -128,15 +173,19 @@ export function ImpactDashboardPage() {
           <h2 className="font-display text-base font-bold text-slate-900">
             Donations by Lifecycle Status
           </h2>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-slate-600">
             Includes expired donations as an accountability audit log
           </p>
-          <div className="mt-4 h-72 w-full">
+          <div
+            className="mt-4 h-56 w-full sm:h-72"
+            role="img"
+            aria-label="Bar chart showing number of donations by lifecycle status"
+          >
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={statusChartData} margin={{ top: 8, right: 12, left: -16, bottom: 0 }}>
+              <BarChart data={statusChartData} margin={{ top: 8, right: 12, left: -12, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
-                <XAxis dataKey="name" tick={{ fontSize: 12, fill: '#64748b' }} />
-                <YAxis allowDecimals={false} tick={{ fontSize: 12, fill: '#64748b' }} />
+                <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#475569' }} />
+                <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#475569' }} />
                 <Tooltip
                   contentStyle={{
                     borderRadius: '12px',
@@ -161,14 +210,21 @@ export function ImpactDashboardPage() {
           <h2 className="font-display text-base font-bold text-slate-900">
             Completed Servings by Food Type
           </h2>
-          <p className="text-xs text-slate-500">Verified completed deliveries only</p>
+          <p className="text-xs text-slate-600">Verified completed deliveries only</p>
           {servingsByFoodType.length === 0 ? (
-            <div className="flex h-72 items-center justify-center text-sm text-slate-400">
+            <div
+              role="status"
+              className="flex h-56 items-center justify-center text-sm text-slate-600 sm:h-72"
+            >
               No completed donations yet
             </div>
           ) : (
-            <div className="mt-4 flex h-72 flex-col">
-              <div className="h-48 w-full">
+            <div className="mt-4 flex flex-col">
+              <div
+                className="h-44 w-full sm:h-48"
+                role="img"
+                aria-label="Pie chart showing completed servings grouped by food type"
+              >
                 <ResponsiveContainer width="100%" height="100%">
                   <PieChart>
                     <Pie
@@ -177,8 +233,8 @@ export function ImpactDashboardPage() {
                       nameKey="foodType"
                       cx="50%"
                       cy="50%"
-                      innerRadius={45}
-                      outerRadius={75}
+                      innerRadius={42}
+                      outerRadius={70}
                       paddingAngle={4}
                     >
                       {servingsByFoodType.map((entry, idx) => (
@@ -189,20 +245,21 @@ export function ImpactDashboardPage() {
                   </PieChart>
                 </ResponsiveContainer>
               </div>
-              <div className="mt-2 space-y-1.5">
+              <ul className="mt-2 space-y-1.5" role="list" aria-label="Food type legend">
                 {servingsByFoodType.map((item, idx) => (
-                  <div key={item.foodType} className="flex items-center justify-between text-xs">
-                    <span className="flex items-center gap-2 text-slate-600">
+                  <li key={item.foodType} className="flex items-center justify-between text-xs">
+                    <span className="flex items-center gap-2 text-slate-700">
                       <span
-                        className="h-2.5 w-2.5 rounded-full"
+                        className="h-2.5 w-2.5 shrink-0 rounded-full"
                         style={{ backgroundColor: FOOD_COLORS[idx % FOOD_COLORS.length] }}
+                        aria-hidden="true"
                       />
                       {capitalize(item.foodType)}
                     </span>
                     <span className="font-semibold text-slate-900">{item.servings} servings</span>
-                  </div>
+                  </li>
                 ))}
-              </div>
+              </ul>
             </div>
           )}
         </div>
@@ -214,15 +271,22 @@ export function ImpactDashboardPage() {
           <h2 className="font-display text-base font-bold text-slate-900">
             Servings Donated Over Time
           </h2>
-          <p className="text-xs text-slate-500">Grouped by handover completion date</p>
+          <p className="text-xs text-slate-600">Grouped by handover completion date</p>
           {servingsOverTime.length === 0 ? (
-            <div className="flex h-64 items-center justify-center text-sm text-slate-400">
+            <div
+              role="status"
+              className="flex h-52 items-center justify-center text-sm text-slate-600 sm:h-64"
+            >
               Complete a donation handover to see timeline growth
             </div>
           ) : (
-            <div className="mt-4 h-64 w-full">
+            <div
+              className="mt-4 h-52 w-full sm:h-64"
+              role="img"
+              aria-label="Area chart showing completed servings donated over time"
+            >
               <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={servingsOverTime} margin={{ top: 8, right: 12, left: -16, bottom: 0 }}>
+                <AreaChart data={servingsOverTime} margin={{ top: 8, right: 12, left: -12, bottom: 0 }}>
                   <defs>
                     <linearGradient id="servingsGrad" x1="0" y1="0" x2="0" y2="1">
                       <stop offset="5%" stopColor="#059669" stopOpacity={0.28} />
@@ -230,9 +294,12 @@ export function ImpactDashboardPage() {
                     </linearGradient>
                   </defs>
                   <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
-                  <XAxis dataKey="date" tick={{ fontSize: 12, fill: '#64748b' }} />
-                  <YAxis tick={{ fontSize: 12, fill: '#64748b' }} />
-                  <Tooltip />
+                  <XAxis dataKey="date" tick={{ fontSize: 11, fill: '#475569' }} />
+                  <YAxis tick={{ fontSize: 11, fill: '#475569' }} />
+                  <Tooltip
+                    labelFormatter={(label) => `Date: ${label}`}
+                    formatter={(val) => [`${val} servings`, 'Servings Donated']}
+                  />
                   <Area
                     type="monotone"
                     dataKey="servings"
@@ -249,23 +316,28 @@ export function ImpactDashboardPage() {
 
         <div className="card p-5">
           <h2 className="font-display text-base font-bold text-slate-900">Top Receiving NGOs</h2>
-          <p className="text-xs text-slate-500">By confirmed servings collected</p>
+          <p className="text-xs text-slate-600">By confirmed servings collected</p>
           {topNgos.length === 0 ? (
-            <p className="mt-8 text-center text-sm text-slate-400">No completed pickups yet</p>
+            <p role="status" className="mt-8 text-center text-sm text-slate-600">
+              No completed pickups yet
+            </p>
           ) : (
-            <div className="mt-4 space-y-3">
+            <ol className="mt-4 list-none space-y-3" aria-label="Top receiving NGOs ranked by servings">
               {topNgos.map((ngo, idx) => (
-                <div
+                <li
                   key={ngo.ngoId}
                   className="flex items-center justify-between rounded-xl border border-slate-100 bg-slate-50/70 px-3.5 py-3"
                 >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-emerald-100 text-xs font-bold text-emerald-800">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <span
+                      className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-emerald-100 text-xs font-bold text-emerald-800"
+                      aria-label={`Rank ${idx + 1}`}
+                    >
                       #{idx + 1}
                     </span>
                     <div className="min-w-0">
                       <p className="truncate text-sm font-semibold text-slate-900">{ngo.name}</p>
-                      <p className="text-xs text-slate-500">
+                      <p className="text-xs text-slate-600">
                         {ngo.completedPickups} completed pickup(s)
                       </p>
                     </div>
@@ -273,9 +345,9 @@ export function ImpactDashboardPage() {
                   <span className="shrink-0 font-display text-sm font-bold text-emerald-700">
                     {ngo.servings}
                   </span>
-                </div>
+                </li>
               ))}
-            </div>
+            </ol>
           )}
         </div>
       </div>
@@ -286,26 +358,26 @@ export function ImpactDashboardPage() {
           <h2 className="font-display text-base font-bold text-slate-900">
             Recent Completed Handovers
           </h2>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-slate-600">
             Audit trail of verified meal transfers counted in impact metrics
           </p>
         </div>
         <div className="overflow-x-auto">
           <table className="min-w-full divide-y divide-slate-100 text-sm">
-            <thead className="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+            <thead className="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-600">
               <tr>
-                <th className="px-5 py-3">Food Item</th>
-                <th className="px-5 py-3">Type</th>
-                <th className="px-5 py-3">Donor</th>
-                <th className="px-5 py-3">NGO</th>
-                <th className="px-5 py-3">Servings</th>
-                <th className="px-5 py-3">Completed</th>
+                <th scope="col" className="px-5 py-3">Food Item</th>
+                <th scope="col" className="px-5 py-3">Type</th>
+                <th scope="col" className="px-5 py-3">Donor</th>
+                <th scope="col" className="px-5 py-3">NGO</th>
+                <th scope="col" className="px-5 py-3">Servings</th>
+                <th scope="col" className="px-5 py-3">Completed</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 bg-white">
               {recentCompleted.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="px-5 py-8 text-center text-slate-400">
+                  <td colSpan={6} role="status" className="px-5 py-8 text-center text-slate-600">
                     No completed handovers yet.
                   </td>
                 </tr>
@@ -318,16 +390,16 @@ export function ImpactDashboardPage() {
                     <td className="px-5 py-3.5">
                       <FoodTypeBadge foodType={item.donationId?.foodType} />
                     </td>
-                    <td className="px-5 py-3.5 text-slate-600">
+                    <td className="px-5 py-3.5 text-slate-700">
                       {item.donorId?.organizationName || item.donorId?.name || '—'}
                     </td>
-                    <td className="px-5 py-3.5 text-slate-600">
+                    <td className="px-5 py-3.5 text-slate-700">
                       {item.ngoId?.organizationName || item.ngoId?.name || '—'}
                     </td>
                     <td className="px-5 py-3.5 font-semibold text-emerald-700">
                       {item.requestedQuantity} {item.donationId?.unit || 'servings'}
                     </td>
-                    <td className="px-5 py-3.5 text-slate-500">
+                    <td className="px-5 py-3.5 text-slate-600">
                       {formatDate(item.completedAt)}
                     </td>
                   </tr>
