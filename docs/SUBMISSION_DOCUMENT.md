@@ -1,6 +1,6 @@
 # FoodBridge — Technical Assessment Submission Document
 
-**Candidate:** Pathepuram Keerthana  
+**Candidate:** Bandari Chandana  
 **Role:** Software Developer Intern — Frigga Cloud  
 **Tagline:** *Don't Waste Food. Share Hope.*
 

@@ -422,7 +422,7 @@ During development and quality assurance, I used the **Code0 VS Code Extension (
 
 ## 18. Author and license
 
-- **Author:** Pathepuram Keerthana
+- **Author:** Bandari Chandana
 - **GitHub:** https://github.com/chandana26-cmd/FoodBridge
 - **License:** MIT (add a `LICENSE` file if you choose to distribute under MIT)
 
